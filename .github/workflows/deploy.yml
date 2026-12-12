@@ -50,6 +50,11 @@ jobs:
           TF_VAR_supabase_anon_key: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           terraform init -input=false -backend-config="bucket=${TF_VAR_tf_state_bucket}" -backend-config="region=us-east-1"
+          # Refresh reads the functions before apply, so a missing read permission
+          # fails the plan before this role can grant that permission to itself.
+          # Update the role from saved state first, then refresh and apply the rest.
+          terraform apply -input=false -auto-approve -refresh=false -target=aws_iam_role_policy.github_deploy
+          sleep 15
           terraform apply -input=false -auto-approve
       - name: Package the API
         working-directory: backend
