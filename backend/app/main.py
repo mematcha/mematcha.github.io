@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .connectors.factory import get_database
-from .routes import admin, public
+from .routes import admin, catalog, public
 from .seed import seed_database
 
 settings = get_settings()
@@ -15,10 +15,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # For local/dev runs on the in-memory connector, pre-load site content so
-    # the CMS and public API are immediately useful. Never auto-seeds GCP.
-    if get_settings().connector == "mock":
-        seed_database(get_database())
+    seed_database(get_database())
     yield
 
 
@@ -33,9 +30,10 @@ app.add_middleware(
 )
 
 app.include_router(public.router)
+app.include_router(catalog.router)
 app.include_router(admin.router)
 
 
 @app.get("/health", tags=["system"])
 def health():
-    return {"status": "ok", "connector": settings.connector, "auth_mode": settings.auth_mode}
+    return {"status": "ok"}
