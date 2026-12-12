@@ -12,21 +12,21 @@ _NOW = datetime.now(timezone.utc)
 PROFILE = {
     "id": "profile",
     "name": "Sathwik Matcha",
-    "tagline": "Machine Learning Engineer | Software Engineer",
+    "tagline": "Full-Stack Engineer | Machine Learning & AI",
     "bio": (
-        "I'm a Machine Learning Engineer and Software Engineer with expertise in production ML "
-        "systems, natural language processing, and large-scale document understanding. Currently "
-        "pursuing a Master of Science in Information Systems at Northeastern University (expected "
-        "Dec 2025), with a Bachelor of Technology from the Indian Institute of Technology Bombay. "
-        "I specialize in building production-grade ML systems, working with Large Language Models, "
-        "and developing scalable microservices for document processing and retrieval-augmented "
-        "generation."
+        "I'm a full-stack software engineer specializing in machine learning and AI. I ship production "
+        "software across APIs, real-time product features, and applied ML systems, including large "
+        "language models, retrieval-augmented generation, and document understanding. That depth comes "
+        "from two years building a high-traffic trading platform and from production ML work on document "
+        "and retrieval systems. I completed a Master of Science in Information Systems at Northeastern "
+        "University in December 2025, and hold a Bachelor of Technology in Civil Engineering from the "
+        "Indian Institute of Technology Bombay."
     ),
     "profile_image_url": "/images/profile/profile.jpg",
     "social_links": [
-        {"label": "Email", "url": "mailto:matcha.s@northeastern.edu", "icon": "Mail"},
+        {"label": "Email", "url": "mailto:sathwikmatcha246@gmail.com", "icon": "Mail"},
         {"label": "GitHub", "url": "https://github.com/mematcha", "icon": "Github"},
-        {"label": "LinkedIn", "url": "https://linkedin.com/in/sathwik-matcha", "icon": "Linkedin"},
+        {"label": "LinkedIn", "url": "https://www.linkedin.com/in/sathwik-matcha", "icon": "Linkedin"},
     ],
     "updated_at": _NOW,
     "updated_by_email": "seed",
@@ -37,12 +37,12 @@ EDUCATION = [
         "institution": "Northeastern University",
         "degree": "Master of Science in Information Systems",
         "location": "Boston, MA",
-        "date_range": "Expected Dec 2025",
+        "date_range": "Dec 2025",
         "sort_order": 0,
     },
     {
         "institution": "Indian Institute of Technology Bombay",
-        "degree": "Bachelor of Technology",
+        "degree": "Bachelor of Technology in Civil Engineering",
         "location": "Mumbai, India",
         "date_range": "Aug 2021",
         "sort_order": 1,
@@ -50,6 +50,21 @@ EDUCATION = [
 ]
 
 EXPERIENCE = [
+    {
+        "title": "Full-Stack Developer",
+        "company": "Saayam For All – Remote",
+        "location": "Remote",
+        "date_range": "Sep 2026 – Present",
+        "bullets": [
+            "Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request, "
+            "GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.",
+            "Write unit and automated tests, debug service behavior, and document features for React web "
+            "and React Native mobile workflows.",
+            "Work with Kafka and AWS EKS, plus API Gateway, Cognito, Lambda, MSK, CloudWatch, and "
+            "RDS/PostgreSQL across the application stack.",
+        ],
+        "sort_order": 0,
+    },
     {
         "title": "AI Engineer Intern",
         "company": "Gaman AI (Aousenuma) – Remote",
@@ -63,7 +78,7 @@ EXPERIENCE = [
             "improving semantic relevance by 45% and document understanding accuracy through advanced "
             "clustering algorithms.",
         ],
-        "sort_order": 0,
+        "sort_order": 1,
     },
     {
         "title": "Software Engineer",
@@ -78,7 +93,7 @@ EXPERIENCE = [
             "1,500+ concurrent users, implementing caching strategies and load balancing that reduced "
             "server response time by 40%.",
         ],
-        "sort_order": 1,
+        "sort_order": 2,
     },
 ]
 

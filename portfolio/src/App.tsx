@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
-import { Architecture, Experience, Footer, Hero, Nav, Projects, Skills, Writing } from "./components";
+import { Career, Footer, Hero, Nav, Notes, Projects, Skills } from "./components";
 import { WritingIndex, WritingPost } from "./writing";
 
 function ScrollManager() {
@@ -8,14 +8,18 @@ function ScrollManager() {
 
   useEffect(() => {
     if (!hash) {
+      document.querySelector("main")?.scrollTo({ top: 0 });
       window.scrollTo(0, 0);
       return;
     }
     const id = decodeURIComponent(hash.slice(1));
-    const scroll = () => document.getElementById(id)?.scrollIntoView();
-    scroll();
-    const timer = window.setTimeout(scroll, 0);
-    return () => window.clearTimeout(timer);
+    const target = document.getElementById(id);
+    const scroller = document.querySelector("main");
+    if (target instanceof HTMLElement && scroller instanceof HTMLElement) {
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTo({ top });
+    }
+    window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return null;
@@ -23,20 +27,23 @@ function ScrollManager() {
 
 function Home() {
   return (
-    <main>
+    <main className="h-full snap-y snap-mandatory overflow-y-auto">
       <Hero />
       <Projects />
-      <Architecture />
       <Skills />
-      <Experience />
-      <Writing />
+      <Career />
+      <Notes />
     </main>
   );
 }
 
 export default function App() {
+  const location = useLocation();
+
+  const home = location.pathname === "/";
+
   return (
-    <>
+    <div className="h-dvh overflow-hidden pt-14">
       <ScrollManager />
       <a
         href="/#projects"
@@ -45,12 +52,14 @@ export default function App() {
         Skip to projects
       </a>
       <Nav />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/writing" element={<WritingIndex />} />
-        <Route path="/writing/:slug" element={<WritingPost />} />
-      </Routes>
-      <Footer />
-    </>
+      <div className="h-full overflow-y-auto">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/writing" element={<WritingIndex />} />
+          <Route path="/writing/:slug" element={<WritingPost />} />
+        </Routes>
+        {home ? null : <Footer />}
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, Check, Copy, Mail, Menu, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, Mail, Menu, Moon, Sun, X } from "lucide-react";
 import { postProjectSearch, SEARCH_TOP_K, type SearchHit } from "./api/search";
+import { AsciiDonut } from "./AsciiDonut";
 import {
-  architecture,
+  education,
   profile,
   projectCategories,
   projects,
@@ -17,9 +18,9 @@ import {
 
 const nav = [
   { href: "/#projects", label: "Projects" },
-  { href: "/#architecture", label: "Architecture" },
+  { href: "/#skills", label: "Stack" },
   { href: "/#experience", label: "Experience" },
-  { href: "/#writing", label: "Writing/Research" },
+  { href: "/#writing", label: "Notes" },
 ];
 
 function GithubIcon() {
@@ -38,23 +39,51 @@ function LinkedinIcon() {
   );
 }
 
-function HuggingFaceIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="9" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
-      <circle cx="15" cy="10.5" r="0.9" fill="currentColor" stroke="none" />
-      <path d="M8.8 14.2c.9 1.3 2 1.9 3.2 1.9s2.3-.6 3.2-1.9" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 const socials = [
   { label: "GitHub", href: profile.links.github, icon: <GithubIcon /> },
-  { label: "Hugging Face", href: profile.links.huggingface, icon: <HuggingFaceIcon /> },
   { label: "LinkedIn", href: profile.links.linkedin, icon: <LinkedinIcon /> },
   { label: "Email", href: `mailto:${profile.email}`, icon: <Mail size={16} strokeWidth={1.75} /> },
 ];
+
+function ScreenDown({ href, label }: { href: string; label: string }) {
+  function go(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    const target = document.querySelector(href);
+    const scroller = document.querySelector("main");
+    if (!(target instanceof HTMLElement) || !(scroller instanceof HTMLElement)) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    scroller.style.scrollSnapType = "none";
+    scroller.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    const restore = () => {
+      scroller.style.scrollSnapType = "";
+      scroller.removeEventListener("scrollend", restore);
+    };
+    if (reduced) {
+      restore();
+      return;
+    }
+    scroller.addEventListener("scrollend", restore);
+  }
+
+  return (
+    <div className="flex shrink-0 justify-center pt-2 pb-3">
+      <a
+        href={href}
+        aria-label={`Next: ${label}`}
+        onClick={go}
+        className="group relative inline-flex h-10 w-10 items-center justify-center text-muted hover:text-accent"
+      >
+        <span className="pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-1" aria-hidden="true">
+          <span className="down-dot" />
+          <span className="down-dot" />
+          <span className="down-dot" />
+        </span>
+        <ChevronDown size={26} strokeWidth={2.75} aria-hidden="true" className="relative -translate-y-0.5" />
+      </a>
+    </div>
+  );
+}
 
 function External({ href, children }: { href: string; children: string }) {
   return (
@@ -71,21 +100,50 @@ function External({ href, children }: { href: string; children: string }) {
 }
 
 export function Pipeline({ nodes }: { nodes: PipelineNode[] }) {
-  const columns =
-    nodes.length >= 5 ? "sm:grid-cols-3 lg:grid-cols-5" : nodes.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4";
+  const wide =
+    nodes.length >= 5 ? "xl:grid-cols-5" : nodes.length === 3 ? "md:grid-cols-3" : "xl:grid-cols-4";
 
   return (
-    <ol className={`grid grid-cols-2 gap-2 ${columns}`}>
-      {nodes.map((node, index) => (
-        <li key={node.title} className="border border-line bg-bg px-3 py-2.5">
-          <div className="font-mono text-[11px] tracking-[0.14em] text-accent">
-            {String(index + 1).padStart(2, "0")}
-          </div>
-          <div className="mt-1 text-sm text-ink">{node.title}</div>
-          <div className="mt-0.5 font-mono text-[11px] leading-snug text-muted">{node.note}</div>
-        </li>
-      ))}
-    </ol>
+    <>
+      <p className="font-mono text-[12px] leading-relaxed text-ink md:hidden">
+        {nodes.map((node) => node.title).join(" → ")}
+      </p>
+      <ol className={`hidden gap-2 md:grid md:grid-cols-3 ${wide}`}>
+        {nodes.map((node, index) => (
+          <li key={node.title} className="min-w-0 border border-line bg-bg px-3 py-2.5">
+            <div className="font-mono text-[11px] tracking-[0.14em] text-accent">
+              {String(index + 1).padStart(2, "0")}
+            </div>
+            <div className="mt-1 text-sm text-ink">{node.title}</div>
+            <div className="mt-0.5 font-mono text-[11px] leading-snug text-muted">{node.note}</div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function ThemeToggle() {
+  const [light, setLight] = useState(() => document.documentElement.dataset.theme === "light");
+
+  function toggle() {
+    const next = light ? "dark" : "light";
+    if (next === "light") document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    localStorage.setItem("theme", next);
+    setLight(next === "light");
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={light}
+      aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
+      className="inline-flex h-11 w-11 items-center justify-center border border-line text-ink hover:border-accent hover:text-accent"
+    >
+      {light ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+    </button>
   );
 }
 
@@ -93,27 +151,29 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-line bg-bg">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
         <Link to="/" className="text-sm font-medium tracking-tight text-ink">
           {profile.name}
         </Link>
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Page">
+        <div className="flex items-center gap-6">
+        <nav className="hidden items-center gap-5 lg:flex" aria-label="Page">
           {nav.map((item) => (
-            <Link key={item.href} to={item.href} className="text-sm text-muted hover:text-ink">
+            <Link key={item.href} to={item.href} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-ink">
               {item.label}
             </Link>
           ))}
           <Link
-            to="/#contact"
-            className="bg-accent px-3 py-1.5 text-sm font-medium text-bg hover:brightness-110"
+            to="/#writing"
+            className="inline-flex min-h-11 items-center bg-accent px-3 text-sm font-medium text-bg hover:brightness-110"
           >
-            Resume / Contact
+            Contact
           </Link>
         </nav>
+        <ThemeToggle />
         <button
           type="button"
-          className="inline-flex items-center gap-2 border border-line px-2.5 py-1.5 text-sm text-ink md:hidden"
+          className="inline-flex min-h-11 items-center gap-2 border border-line px-3 text-sm text-ink lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((value) => !value)}
@@ -121,15 +181,16 @@ export function Nav() {
           {open ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
           {open ? "Close" : "Menu"}
         </button>
+        </div>
       </div>
       {open ? (
-        <nav id="mobile-nav" className="border-t border-line px-5 py-3 md:hidden" aria-label="Page">
+        <nav id="mobile-nav" className="border-t border-line px-5 py-3 lg:hidden" aria-label="Page">
           <ul className="flex flex-col">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   to={item.href}
-                  className="block py-2 text-sm text-ink"
+                  className="flex min-h-11 items-center text-sm text-ink"
                   onClick={() => setOpen(false)}
                 >
                   {item.label}
@@ -138,11 +199,11 @@ export function Nav() {
             ))}
             <li className="pt-2">
               <Link
-                to="/#contact"
-                className="inline-flex bg-accent px-3 py-1.5 text-sm font-medium text-bg"
+                to="/#writing"
+                className="inline-flex min-h-11 items-center bg-accent px-3 text-sm font-medium text-bg"
                 onClick={() => setOpen(false)}
               >
-                Resume / Contact
+                Contact
               </Link>
             </li>
           </ul>
@@ -154,10 +215,12 @@ export function Nav() {
 
 export function Hero() {
   return (
-    <section id="top" className="mx-auto max-w-6xl px-5 pb-16 pt-14 md:pt-20">
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="inline-flex items-center gap-2 border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+    <section id="top" className="screen relative flex flex-col overflow-hidden">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-center px-5 py-6">
+      <AsciiDonut />
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        <p className="inline-flex max-w-full items-start gap-2 border border-line bg-card px-2.5 py-1 font-mono text-[11px] leading-relaxed text-muted">
+          <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
           {profile.availability}
         </p>
         <p className="font-mono text-[11px] text-muted">{profile.location}</p>
@@ -175,13 +238,14 @@ export function Hero() {
             aria-label={item.label}
             target={item.href.startsWith("mailto:") ? undefined : "_blank"}
             rel={item.href.startsWith("mailto:") ? undefined : "noreferrer"}
-            className="inline-flex h-9 w-9 items-center justify-center border border-line bg-card text-ink hover:border-accent hover:text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center border border-line bg-card text-ink hover:border-accent hover:text-accent"
           >
             {item.icon}
           </a>
         ))}
       </div>
-      <p className="mt-6 font-mono text-[12px] text-muted">Now · {profile.focus}</p>
+      </div>
+      <ScreenDown href="#projects" label="Projects" />
     </section>
   );
 }
@@ -273,15 +337,16 @@ export function Projects() {
   }
 
   return (
-    <section id="projects" className="mx-auto max-w-6xl px-5 pb-20">
-      <header className="mb-6 max-w-2xl">
+    <section id="projects" className="screen flex flex-col">
+      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 pt-6 pb-4 sm:px-5 sm:pt-14 sm:pb-8">
+      <header className="mb-4 max-w-2xl sm:mb-6">
         <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Projects</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">Featured engineering</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Featured engineering</h2>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted sm:line-clamp-none">
           Filter by area or search the catalog. AI returns the closest {SEARCH_TOP_K} by term overlap. It does not call a model.
         </p>
       </header>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Project categories">
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Project categories">
         {(["All", ...projectCategories] as const).map((item) => {
           const selected = category === item;
           return (
@@ -290,7 +355,7 @@ export function Projects() {
               type="button"
               aria-pressed={selected}
               onClick={() => selectCategory(item)}
-              className={`border px-2.5 py-1 font-mono text-[11px] ${
+              className={`border px-2.5 py-1.5 font-mono text-[11px] ${
                 selected ? "border-accent bg-accent text-bg" : "border-line text-ink hover:border-accent"
               }`}
             >
@@ -300,7 +365,7 @@ export function Projects() {
         })}
       </div>
       <form
-        className="mb-3 flex flex-col gap-2 sm:flex-row"
+        className="mb-3 flex flex-row gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           void rankProjects();
@@ -319,7 +384,7 @@ export function Projects() {
         <button
           type="submit"
           disabled={pending}
-          className="border border-accent px-4 py-2 font-mono text-[12px] text-accent hover:bg-accent hover:text-bg disabled:opacity-60"
+          className="shrink-0 border border-accent px-4 py-2 font-mono text-[12px] text-accent hover:bg-accent hover:text-bg disabled:opacity-60"
         >
           {pending ? "Matching…" : "AI"}
         </button>
@@ -330,11 +395,11 @@ export function Projects() {
             ? `No exact match${category === "All" ? "" : ` in ${category}`}. AI ranks close projects, including typos.`
             : `${visible.length} project${visible.length === 1 ? "" : "s"}`)}
       </p>
-      <div className="flex flex-col gap-4">
+      <div className="pane flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
         {visible.map((project, index) => {
           const hit = rankedProjects.find((item) => item.project.slug === project.slug)?.hit;
           return (
-          <article key={project.slug} className="border border-line bg-card p-5 md:p-6">
+          <article key={project.slug} className="min-w-0 shrink-0 border border-line bg-card p-3 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-[11px] tracking-[0.14em] text-muted">
@@ -352,22 +417,22 @@ export function Projects() {
                 ))}
               </div>
             </div>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">{project.problem}</p>
+            <p className="mt-3 line-clamp-3 max-w-3xl text-sm leading-relaxed text-muted lg:line-clamp-none">{project.problem}</p>
             <div className="mt-5">
               <h4 className="mb-2 font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
                 System
               </h4>
               <Pipeline nodes={project.pipeline} />
             </div>
-            <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-4">
               {project.metrics.map((metric) => (
-                <div key={metric.value} className="border-t border-line pt-3">
-                  <dt className="font-mono text-2xl font-medium text-ink">{metric.value}</dt>
-                  <dd className="mt-1 text-xs leading-relaxed text-muted">{metric.label}</dd>
+                <div key={metric.value} className="min-w-0 border-t border-line pt-3">
+                  <dt className="font-mono text-base font-medium text-ink sm:text-2xl">{metric.value}</dt>
+                  <dd className="mt-1 line-clamp-3 text-[11px] leading-snug text-muted sm:text-xs">{metric.label}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-5 text-sm leading-relaxed text-muted">
+            <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-muted lg:line-clamp-none">
               <span className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">Trade-off · </span>
               {project.tradeoff}
             </p>
@@ -385,49 +450,30 @@ export function Projects() {
           );
         })}
       </div>
-    </section>
-  );
-}
-
-export function Architecture() {
-  return (
-    <section id="architecture" className="mx-auto max-w-6xl px-5 pb-20">
-      <header className="mb-6 max-w-2xl">
-        <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Architecture</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">Production shape</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{architecture.summary}</p>
-      </header>
-      <div className="border border-line bg-card p-5 md:p-6">
-        <Pipeline nodes={architecture.stages} />
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          {architecture.constraints.map((item) => (
-            <li key={item.label} className="border-t border-line pt-3">
-              <p className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">{item.label}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
-            </li>
-          ))}
-        </ul>
       </div>
+      <ScreenDown href="#skills" label="Stack" />
     </section>
   );
 }
 
 export function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-6xl px-5 pb-20" aria-labelledby="skills-heading">
-      <header className="mb-6">
+    <section id="skills" className="screen flex flex-col" aria-labelledby="skills-heading">
+      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-5 sm:py-8">
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
+      <header className="mb-4 shrink-0 sm:mb-6">
         <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Stack</p>
-        <h2 id="skills-heading" className="mt-2 text-2xl font-semibold tracking-tight">
+        <h2 id="skills-heading" className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
           Technical matrix
         </h2>
       </header>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-4 lg:grid-cols-4">
         {skillGroups.map((group) => (
-          <div key={group.title} className="border border-line bg-card p-4">
-            <h3 className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">{group.title}</h3>
+          <div key={group.title} className="flex h-full min-h-52 min-w-0 flex-col border border-line bg-card p-3 sm:min-h-60 sm:p-4">
+            <h3 className="font-mono text-[10px] tracking-[0.12em] text-accent uppercase sm:text-[11px] sm:tracking-[0.14em]">{group.title}</h3>
             <ul className="mt-3 space-y-1.5">
               {group.items.map((item) => (
-                <li key={item} className="text-sm text-ink">
+                <li key={item} className="text-xs text-ink sm:text-sm">
                   {item}
                 </li>
               ))}
@@ -435,20 +481,24 @@ export function Skills() {
           </div>
         ))}
       </div>
+      </div>
+      <div id="architecture" className="mt-4 min-h-16 shrink-0" />
+      </div>
+      <ScreenDown href="#experience" label="Experience" />
     </section>
   );
 }
 
 export function Experience() {
   return (
-    <section id="experience" className="mx-auto max-w-6xl px-5 pb-20">
+    <div>
       <header className="mb-6 max-w-2xl">
         <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Experience</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">Impact, not duties</h2>
       </header>
       <ol className="border-l border-line">
         {roles.map((role) => (
-          <li key={role.org} className="relative pb-10 pl-6 last:pb-0">
+          <li key={role.org} className="relative pb-6 pl-6 last:pb-0 sm:pb-10">
             <span className="absolute top-1.5 -left-1 h-2 w-2 bg-accent" aria-hidden="true" />
             <p className="font-mono text-[12px] text-muted">{role.period}</p>
             <h3 className="mt-1 text-lg font-semibold tracking-tight">
@@ -466,13 +516,49 @@ export function Experience() {
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+export function Education() {
+  return (
+    <div id="education">
+      <header className="mb-6 max-w-2xl">
+        <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Education</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">Degrees</h2>
+      </header>
+      <ol className="border-l border-line">
+        {education.map((item) => (
+          <li key={item.org} className="relative pb-10 pl-6 last:pb-0">
+            <span className="absolute top-1.5 -left-1 h-2 w-2 bg-accent" aria-hidden="true" />
+            <p className="font-mono text-[12px] text-muted">{item.period}</p>
+            <h3 className="mt-1 text-lg font-semibold tracking-tight">
+              {item.degree}
+              <span className="font-normal text-muted"> · {item.org}</span>
+            </h3>
+            <p className="font-mono text-[11px] text-muted">{item.place}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export function Career() {
+  return (
+    <section id="experience" className="screen flex flex-col">
+      <div className="pane mx-auto grid min-h-0 w-full max-w-6xl flex-1 content-start gap-10 overflow-y-auto px-5 py-6 lg:grid-cols-2">
+        <Experience />
+        <Education />
+      </div>
+      <ScreenDown href="#writing" label="Notes" />
     </section>
   );
 }
 
 export function Writing() {
   return (
-    <section id="writing" className="mx-auto max-w-6xl px-5 pb-20">
+    <div>
       <header className="mb-6">
         <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Writing / Research</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">Notes from the work</h2>
@@ -499,6 +585,17 @@ export function Writing() {
       >
         More
       </Link>
+    </div>
+  );
+}
+
+export function Notes() {
+  return (
+    <section id="writing" className="screen flex flex-col">
+      <div className="pane mx-auto min-h-0 w-full max-w-6xl flex-1 overflow-y-auto px-5 py-8">
+        <Writing />
+      </div>
+      <Footer />
     </section>
   );
 }
@@ -543,7 +640,7 @@ export function Footer() {
                   aria-label={item.label}
                   target={item.href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={item.href.startsWith("mailto:") ? undefined : "noreferrer"}
-                  className="inline-flex h-9 w-9 items-center justify-center border border-line text-ink hover:border-accent hover:text-accent"
+                  className="inline-flex h-11 w-11 items-center justify-center border border-line text-ink hover:border-accent hover:text-accent"
                 >
                   {item.icon}
                 </a>

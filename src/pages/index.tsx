@@ -30,16 +30,16 @@ const HomePage: React.FC = () => {
             loading="eager"
           />
           <h1 className={styles.name}>Sathwik Matcha</h1>
-          <p className={styles.tagline}>Machine Learning Engineer | Software Engineer</p>
+          <p className={styles.tagline}>Full-Stack Engineer | Machine Learning & AI</p>
           
           <div className={styles.socialLinks}>
-            <a href="mailto:matcha.s@northeastern.edu" aria-label="Email">
+            <a href="mailto:sathwikmatcha246@gmail.com" aria-label="Email">
               <Icon name="Mail" size={24} ariaLabel="Email" />
             </a>
             <a href="https://github.com/mematcha" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
               <Icon name="Github" size={24} ariaLabel="GitHub" />
             </a>
-            <a href="https://linkedin.com/in/sathwik-matcha" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.linkedin.com/in/sathwik-matcha" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
               <Icon name="Linkedin" size={24} ariaLabel="LinkedIn" />
             </a>
           </div>
@@ -48,12 +48,12 @@ const HomePage: React.FC = () => {
         <section className={styles.overview}>
           <h2>Background</h2>
           <p>
-            I'm a Machine Learning Engineer and Software Engineer with expertise in production ML systems, 
-            natural language processing, and large-scale document understanding. Currently pursuing a Master of Science 
-            in Information Systems at Northeastern University (expected Dec 2025), with a Bachelor of Technology 
-            from the Indian Institute of Technology Bombay. I specialize in building production-grade ML systems, 
-            working with Large Language Models, and developing scalable microservices for document processing and 
-            retrieval-augmented generation.
+            I'm a full-stack software engineer specializing in machine learning and AI. I ship production
+            software across APIs, real-time product features, and applied ML systems, including large language
+            models, retrieval-augmented generation, and document understanding. That depth comes from two years
+            building a high-traffic trading platform and from production ML work on document and retrieval systems.
+            I completed a Master of Science in Information Systems at Northeastern University in December 2025,
+            and hold a Bachelor of Technology in Civil Engineering from the Indian Institute of Technology Bombay.
           </p>
         </section>
 
@@ -139,7 +139,7 @@ const HomePage: React.FC = () => {
               </div>
               <div className={styles.educationDetails}>
                 <p className={styles.degree}>Master of Science in Information Systems</p>
-                <p className={styles.date}>Expected Dec 2025</p>
+                <p className={styles.date}>Dec 2025</p>
               </div>
             </div>
             <div className={styles.educationItem}>
@@ -148,7 +148,7 @@ const HomePage: React.FC = () => {
                 <span className={styles.location}>Mumbai, India</span>
               </div>
               <div className={styles.educationDetails}>
-                <p className={styles.degree}>Bachelor of Technology</p>
+                <p className={styles.degree}>Bachelor of Technology in Civil Engineering</p>
                 <p className={styles.date}>Aug 2021</p>
               </div>
             </div>
@@ -158,6 +158,29 @@ const HomePage: React.FC = () => {
         <section id="experience" className={styles.experience}>
           <h2>Work Experience</h2>
           <div className={styles.experienceList}>
+            <div className={styles.experienceItem}>
+              <div className={styles.experienceHeader}>
+                <div>
+                  <h3>Full-Stack Developer</h3>
+                  <p className={styles.company}>Saayam For All – Remote</p>
+                </div>
+                <span className={styles.dateRange}>Sep 2026 – Present</span>
+              </div>
+              <ul className={styles.experienceBullets}>
+                <li>
+                  Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request,
+                  GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.
+                </li>
+                <li>
+                  Write unit and automated tests, debug service behavior, and document features for React web
+                  and React Native mobile workflows.
+                </li>
+                <li>
+                  Work with Kafka and AWS EKS, plus API Gateway, Cognito, Lambda, MSK, CloudWatch, and
+                  RDS/PostgreSQL across the application stack.
+                </li>
+              </ul>
+            </div>
             <div className={styles.experienceItem}>
               <div className={styles.experienceHeader}>
                 <div>

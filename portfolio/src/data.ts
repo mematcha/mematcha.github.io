@@ -1,20 +1,32 @@
-// Mock profile. Replace this file when you drop in your own work.
-
 export const profile = {
-  name: "Maya Chen",
-  role: "Machine Learning Engineer & Full-Stack Developer",
-  location: "Boston, MA",
-  availability: "Open to Senior ML / SWE roles",
+  name: "Sathwik Matcha",
+  role: "Full-Stack Engineer | Machine Learning & AI",
+  location: "Remote",
+  availability: "Open to software, data, machine learning, and AI roles",
   value:
-    "I build scalable data pipelines, fine-tune production LLMs, and ship low-latency web applications.",
-  focus: "Retrieval quality under a 100ms budget, eval gates, and serving cost.",
-  email: "maya@mematcha.dev",
+    "I'm a full-stack software engineer specializing in machine learning and AI. I ship production software across APIs, real-time product features, and applied ML systems, including large language models, retrieval-augmented generation, and document understanding. That depth comes from two years building a high-traffic trading platform and from production ML work on document and retrieval systems.",
+  focus: "Java, Python, and React services at Saayam For All.",
+  email: "sathwikmatcha246@gmail.com",
   links: {
     github: "https://github.com/mematcha",
-    linkedin: "https://www.linkedin.com/in/mematcha",
-    huggingface: "https://huggingface.co/mematcha",
+    linkedin: "https://www.linkedin.com/in/sathwik-matcha",
   },
 };
+
+export const education = [
+  {
+    period: "Dec 2025",
+    degree: "Master of Science in Information Systems",
+    org: "Northeastern University",
+    place: "Boston, MA",
+  },
+  {
+    period: "Aug 2021",
+    degree: "Bachelor of Technology in Civil Engineering",
+    org: "Indian Institute of Technology Bombay",
+    place: "Mumbai, India",
+  },
+];
 
 export type PipelineNode = {
   title: string;
@@ -299,32 +311,34 @@ export const skillGroups = [
 
 export const roles = [
   {
-    period: "2023 — Now",
-    title: "Machine Learning Engineer",
-    org: "Harbor Labs",
-    place: "Boston, MA",
+    period: "Sep 2026 — Present",
+    title: "Full-Stack Developer",
+    org: "Saayam For All",
+    place: "Remote",
     points: [
-      "Cut retrieval p95 from 420ms to 96ms and lifted groundedness from 61% to 89% on a 400-query set.",
-      "Put a 200-case eval suite in CI. It blocked 11 regressions before they reached production.",
+      "Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request, GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.",
+      "Write unit and automated tests, debug service behavior, and document features for React web and React Native mobile workflows.",
+      "Work with Kafka and AWS EKS, plus API Gateway, Cognito, Lambda, MSK, CloudWatch, and RDS/PostgreSQL across the application stack.",
     ],
   },
   {
-    period: "2021 — 2023",
+    period: "Jan 2025 — June 2025",
+    title: "AI Engineer Intern",
+    org: "Gaman AI (Aousenuma)",
+    place: "Remote",
+    points: [
+      "Worked with a cross-functional team of 4 engineers and product stakeholders to design, develop, and deploy a production-ready ESG reporting platform for a multinational client, processing multiple documents using Large Language Models (LLMs) and OpenAI Assistant API.",
+      "Engineered and optimized Graph-based RAG system with Louvain community detection, improving semantic relevance by 45% and document understanding accuracy through advanced clustering algorithms.",
+    ],
+  },
+  {
+    period: "June 2021 — July 2023",
     title: "Software Engineer",
-    org: "Northline",
-    place: "New York, NY",
+    org: "5Paisa Capital Limited",
+    place: "Mumbai, India",
     points: [
-      "Moved fraud features off request-time SQL onto Kafka, Flink, and Redis. The API holds 10k req/s at 11ms p99.",
-      "Shipped the ONNX scoring sidecar and retired the Python worker from the hot path.",
-    ],
-  },
-  {
-    period: "2020",
-    title: "Research Assistant",
-    org: "University lab",
-    place: "Boston, MA",
-    points: [
-      "Benchmarked hybrid retrieval against a latency budget and published the notes that became Harbor Search.",
+      "Developed and deployed real-time personalization features for a high-traffic derivatives trading platform serving 10,000+ monthly active users, leveraging WebSockets and React for low-latency user experiences.",
+      "Optimized performance and scalability of real-time data processing pipeline handling 1,500+ concurrent users, implementing caching strategies and load balancing that reduced server response time by 40%.",
     ],
   },
 ];
