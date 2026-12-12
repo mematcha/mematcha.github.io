@@ -169,7 +169,7 @@ const HomePage: React.FC = () => {
               <ul className={styles.experienceBullets}>
                 <li>
                   Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request,
-                  GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.
+                  GenAI, and analytics workflows, and implement application APIs in Java and Python.
                 </li>
                 <li>
                   Write unit and automated tests, debug service behavior, and document features for React web
