@@ -26,9 +26,3 @@ variable "supabase_anon_key" {
   description = "Supabase anon key. The Lambda reads this. The browser does not."
   sensitive   = true
 }
-
-variable "cors_origins" {
-  type        = list(string)
-  description = "Browser origins allowed to call the Lambda function URLs."
-  default     = ["http://127.0.0.1:5173", "http://localhost:5173", "https://mematcha.github.io"]
-}
