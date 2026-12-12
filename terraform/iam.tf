@@ -40,6 +40,10 @@ data "aws_iam_policy_document" "github_deploy" {
     actions = [
       "lambda:GetFunction",
       "lambda:GetFunctionConfiguration",
+      "lambda:GetFunctionCodeSigningConfig",
+      "lambda:GetRuntimeManagementConfig",
+      "lambda:GetFunctionRecursionConfig",
+      "lambda:ListTags",
       "lambda:GetPolicy",
       "lambda:GetFunctionUrlConfig",
       "lambda:CreateFunctionUrlConfig",
