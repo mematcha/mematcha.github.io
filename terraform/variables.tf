@@ -1,45 +1,34 @@
-variable "project_id" {
-  type        = string
-  description = "GCP project ID."
-}
-
 variable "region" {
   type        = string
-  description = "Region for Cloud Run, Firestore, and Cloud Storage (use an Always Free region)."
-  default     = "us-central1"
-}
-
-variable "service_name" {
-  type        = string
-  description = "Cloud Run service name."
-  default     = "portfolio-api"
-}
-
-variable "bucket_name" {
-  type        = string
-  description = "Globally-unique Cloud Storage bucket name for media."
-}
-
-variable "admin_allowed_emails" {
-  type        = string
-  description = "Comma-separated admin emails allowed to use the CMS."
-  default     = "admin@example.com"
-}
-
-variable "cors_origins" {
-  type        = string
-  description = "Comma-separated allowed browser origins for the API."
-  default     = "http://localhost:5173,https://mematcha.github.io"
-}
-
-variable "container_image" {
-  type        = string
-  description = "Container image for Cloud Run. Defaults to a placeholder; CI updates it on deploy."
-  default     = "us-docker.pkg.dev/cloudrun/container/hello"
+  description = "AWS region for the Lambda functions."
+  default     = "us-east-1"
 }
 
 variable "github_repository" {
   type        = string
-  description = "GitHub repo (owner/name) allowed to deploy via Workload Identity Federation."
+  description = "GitHub repository allowed to deploy, as owner/name."
   default     = "mematcha/mematcha.github.io"
+}
+
+variable "tf_state_bucket" {
+  type        = string
+  description = "Existing S3 bucket for Terraform state. Create this once before the first apply."
+}
+
+variable "supabase_url" {
+  type        = string
+  description = "Supabase project URL. The Lambda reads this. The browser does not."
+  sensitive   = true
+}
+
+variable "supabase_anon_key" {
+  type        = string
+  description = "Supabase anon key. The Lambda reads this. The browser does not."
+  sensitive   = true
+}
+
+variable "cors_origins" {
+  type        = list(string)
+  description = "Browser origins allowed to call the Lambda function URLs."
+  default     = ["http://127.0.0.1:5173", "http://localhost:5173", "https://mematcha.github.io"]
 }

@@ -2,19 +2,10 @@ import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { ArrowUpRight, Check, ChevronDown, Copy, Mail, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { postProjectSearch, SEARCH_TOP_K, type SearchHit } from "./api/search";
+import type { Post } from "./api/content";
 import { AsciiDonut } from "./AsciiDonut";
-import {
-  education,
-  profile,
-  projectCategories,
-  projects,
-  roles,
-  skillGroups,
-  writingPreview,
-  type PipelineNode,
-  type Project,
-  type ProjectCategory,
-} from "./data";
+import { education, profile, roles, type PipelineNode, type Project } from "./data";
+import { useContent } from "./content-state";
 
 const nav = [
   { href: "/#projects", label: "Projects" },
@@ -260,9 +251,9 @@ function projectHaystack(project: Project): string {
     .toLowerCase();
 }
 
-function filterProjects(category: ProjectCategory | "All", query: string): Project[] {
+function filterProjects(catalog: Project[], category: string | "All", query: string): Project[] {
   const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return projects.filter((project) => {
+  return catalog.filter((project) => {
     if (category !== "All" && project.category !== category) return false;
     if (tokens.length === 0) return true;
     const haystack = projectHaystack(project);
@@ -271,7 +262,9 @@ function filterProjects(category: ProjectCategory | "All", query: string): Proje
 }
 
 export function Projects() {
-  const [category, setCategory] = useState<ProjectCategory | "All">("All");
+  const { projects, error } = useContent();
+  const categories = [...new Set(projects.map((project) => project.category).filter(Boolean))];
+  const [category, setCategory] = useState<string | "All">("All");
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"filter" | "ranked">("filter");
   const [pending, setPending] = useState(false);
@@ -279,7 +272,7 @@ export function Projects() {
   const [notice, setNotice] = useState<string | null>(null);
   const requestId = useRef(0);
 
-  const filtered = filterProjects(category, query);
+  const filtered = filterProjects(projects, category, query);
   const rankedProjects =
     mode === "ranked"
       ? hits.flatMap((hit) => {
@@ -289,7 +282,7 @@ export function Projects() {
       : [];
   const visible = mode === "ranked" ? rankedProjects.map((item) => item.project) : filtered;
 
-  function selectCategory(next: ProjectCategory | "All") {
+  function selectCategory(next: string | "All") {
     requestId.current += 1;
     setCategory(next);
     setMode("filter");
@@ -321,7 +314,7 @@ export function Projects() {
       query: trimmed,
       k: SEARCH_TOP_K,
       category: category === "All" ? null : category,
-    });
+    }, projects);
     if (id !== requestId.current) return;
     setHits(response.hits);
     setMode("ranked");
@@ -344,7 +337,7 @@ export function Projects() {
         </p>
       </header>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Project categories">
-        {(["All", ...projectCategories] as const).map((item) => {
+        {(["All", ...categories] as const).map((item) => {
           const selected = category === item;
           return (
             <button
@@ -389,7 +382,9 @@ export function Projects() {
       </form>
       <p className="mb-4 font-mono text-[11px] text-muted" aria-live="polite">
         {notice ??
-          (mode === "filter" && query.trim() && filtered.length === 0
+          (error
+            ? error
+            : mode === "filter" && query.trim() && filtered.length === 0
             ? `No exact match${category === "All" ? "" : ` in ${category}`}. AI ranks close projects, including typos.`
             : `${visible.length} project${visible.length === 1 ? "" : "s"}`)}
       </p>
@@ -455,6 +450,7 @@ export function Projects() {
 }
 
 export function Skills() {
+  const { stackGroups, error } = useContent();
   return (
     <section id="skills" className="screen flex flex-col" aria-labelledby="skills-heading">
       <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-5 sm:py-8">
@@ -464,10 +460,11 @@ export function Skills() {
         <h2 id="skills-heading" className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
           Technical matrix
         </h2>
+        {error ? <p className="mt-2 font-mono text-[11px] text-muted">{error}</p> : null}
       </header>
       <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-4 lg:grid-cols-4">
-        {skillGroups.map((group) => (
-          <div key={group.title} className="flex h-full min-h-52 min-w-0 flex-col border border-line bg-card p-3 sm:min-h-60 sm:p-4">
+        {stackGroups.map((group) => (
+          <div key={group.id} className="flex h-full min-h-52 min-w-0 flex-col border border-line bg-card p-3 sm:min-h-60 sm:p-4">
             <h3 className="font-mono text-[10px] tracking-[0.12em] text-accent uppercase sm:text-[11px] sm:tracking-[0.14em]">{group.title}</h3>
             <ul className="mt-3 space-y-1.5">
               {group.items.map((item) => (
@@ -554,7 +551,24 @@ export function Career() {
   );
 }
 
+function PostAnchor({ post, className, children }: { post: Post; className?: string; children: string }) {
+  if (post.url.startsWith("https://")) {
+    return (
+      <a href={post.url} target="_blank" rel="noreferrer" className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link to={post.url} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 export function Writing() {
+  const { posts } = useContent();
+  const preview = posts.slice(0, 3);
   return (
     <div>
       <header className="mb-6">
@@ -562,18 +576,17 @@ export function Writing() {
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">Notes from the work</h2>
       </header>
       <ul className="border-t border-line">
-        {writingPreview.map((item) => (
-          <li key={item.slug} className="grid gap-2 border-b border-line py-4 md:grid-cols-[5rem_1fr_auto] md:items-baseline md:gap-6">
-            <p className="font-mono text-[12px] text-muted">{item.year}</p>
+        {preview.map((post) => (
+          <li key={post.id} className="grid gap-2 border-b border-line py-4 md:grid-cols-[1fr_auto] md:items-baseline md:gap-6">
             <div>
               <h3 className="text-base font-medium text-ink">
-                <Link to={`/writing/${item.slug}`} className="hover:text-accent">
-                  {item.title}
-                </Link>
+                <PostAnchor post={post} className="hover:text-accent">
+                  {post.title}
+                </PostAnchor>
               </h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{item.detail}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{post.subtitle}</p>
             </div>
-            <p className="font-mono text-[12px] text-muted">{item.topic}</p>
+            <p className="font-mono text-[12px] text-muted">{post.tags.join(" · ")}</p>
           </li>
         ))}
       </ul>

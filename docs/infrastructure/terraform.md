@@ -1,75 +1,26 @@
-# Terraform Guide
+# Terraform
 
-Terraform provisions all GCP resources for the backend. State is local by
-default; for a single-admin project that is acceptable, but you may migrate to a
-GCS backend later.
+Terraform creates two Lambda functions and the GitHub Actions role that can update them. The first apply is local, with an AWS admin user. Later applies run in GitHub Actions.
 
-## Prerequisites
+## Create once
 
-- `gcloud` CLI and Terraform >= 1.5 installed.
-- A GCP project with billing linked and Firebase enabled (see
-  [gcp-setup.md](gcp-setup.md)).
-- Application-default credentials:
-
-  ```bash
-  gcloud auth application-default login
-  gcloud config set project YOUR_PROJECT_ID
-  ```
-
-## Files
-
-| File | Provisions |
-|------|------------|
-| `versions.tf` | Provider + version constraints |
-| `variables.tf` | Input variables |
-| `main.tf` | Enables required GCP APIs |
-| `firestore.tf` | Firestore database + composite indexes |
-| `storage.tf` | Media bucket, public read, CORS |
-| `artifact_registry.tf` | Docker repository |
-| `iam.tf` | Runtime + deploy service accounts, Workload Identity Federation |
-| `cloud_run.tf` | Cloud Run service + public invoker |
-| `outputs.tf` | API URL, bucket, AR repo, WIF provider, deployer SA |
+1. An S3 bucket in `us-east-1` for state. Do not set a location constraint.
+2. `terraform/terraform.tfvars` from `terraform.tfvars.example`. Put the real Supabase URL and anon key there. Do not commit that file.
 
 ## Apply
 
 ```bash
 cd terraform
-cp terraform.tfvars.example terraform.tfvars   # then edit values
-
-terraform init
-terraform plan      # review carefully
+terraform init -backend-config="bucket=YOUR_STATE_BUCKET" -backend-config="region=us-east-1"
 terraform apply
 ```
 
-The first apply creates the Cloud Run service using a placeholder image
-(`cloudrun/hello`). The real image is pushed and deployed by CI (or the manual
-deploy script). Terraform ignores later image changes via `lifecycle`.
+Copy `github_deploy_role_arn` into the GitHub secret `AWS_ROLE_ARN`. Also set `TF_STATE_BUCKET`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY`.
 
-## Outputs you will need
+`test_api_url` is what the local frontend calls. `prod_api_url` is what the GitHub Pages build calls.
 
-After apply:
-
-```bash
-terraform output api_url                     # set as VITE_API_URL for the front end
-terraform output artifact_registry_repo      # image push target
-terraform output deployer_service_account    # GitHub secret GCP_DEPLOY_SA
-terraform output workload_identity_provider  # GitHub secret GCP_WORKLOAD_IDENTITY_PROVIDER
-```
-
-## Verification checklist (before/after apply)
-
-- [ ] `gcloud auth application-default login` succeeded
-- [ ] `terraform init` succeeded
-- [ ] `terraform plan` shows only expected resources
-- [ ] Billing budget alert configured in the console
-- [ ] After apply, `terraform output api_url` returns a URL
-- [ ] `curl $(terraform output -raw api_url)/health` returns `{"status":"ok"}`
-
-## Destroy
-
-```bash
-terraform destroy
-```
-
-The media bucket has `force_destroy = false`; empty it first if you need to
-remove it.
+| File | Creates |
+|------|---------|
+| `iam.tf` | GitHub OIDC provider and the deploy role |
+| `lambda.tf` | `portfolio-api-test` and `portfolio-api-prod`, plus public function URLs |
+| `outputs.tf` | Role ARN and the two API URLs |

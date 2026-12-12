@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { Career, Footer, Hero, Nav, Notes, Projects, Skills } from "./components";
+import { ContentProvider } from "./content-state";
 import { WritingIndex, WritingPost } from "./writing";
 
 function ScrollManager() {
@@ -52,6 +53,7 @@ export default function App() {
         Skip to projects
       </a>
       <Nav />
+      <ContentProvider>
       <div className="h-full overflow-y-auto">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -60,6 +62,7 @@ export default function App() {
         </Routes>
         {home ? null : <Footer />}
       </div>
+      </ContentProvider>
     </div>
   );
 }

@@ -4,3 +4,4 @@
 terraform.tfvars
 crash.log
 .terraform.lock.hcl
+.placeholder.zip

@@ -45,7 +45,7 @@ export type ProjectCategory = (typeof projectCategories)[number];
 export type Project = {
   slug: string;
   title: string;
-  category: ProjectCategory;
+  category: string;
   problem: string;
   pipeline: PipelineNode[];
   metrics: Metric[];

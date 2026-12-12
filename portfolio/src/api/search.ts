@@ -1,4 +1,4 @@
-import { projects, type Project, type ProjectCategory } from "../data";
+import type { Project } from "../data";
 
 /** Fake frontend route. Nothing is sent off the page. */
 export const SEARCH_ENDPOINT = "/api/search";
@@ -8,7 +8,7 @@ export const SEARCH_TOP_K = 3;
 export type SearchRequest = {
   query: string;
   k?: number;
-  category?: ProjectCategory | null;
+  category?: string | null;
 };
 
 export type SearchHit = {
@@ -37,14 +37,12 @@ const SYNONYMS: Record<string, string[]> = {
   billing: ["rollup", "usage", "finance"],
 };
 
-const VOCAB = buildVocab();
-
-function buildVocab(): string[] {
+function buildVocab(catalog: Project[]): string[] {
   const words = new Set<string>(Object.keys(SYNONYMS));
   for (const values of Object.values(SYNONYMS)) {
     for (const value of values) words.add(value);
   }
-  for (const project of projects) {
+  for (const project of catalog) {
     for (const token of tokenize(projectText(project))) {
       if (token.length >= 4) words.add(token);
     }
@@ -86,7 +84,7 @@ function levenshtein(left: string, right: string): number {
   return grid[cols - 1] ?? 0;
 }
 
-function expand(token: string): string[] {
+function expand(token: string, vocab: string[]): string[] {
   const forms = new Set<string>([token]);
   for (const [key, values] of Object.entries(SYNONYMS)) {
     if (token === key || values.includes(token)) {
@@ -95,7 +93,7 @@ function expand(token: string): string[] {
     }
   }
   if (token.length >= 5) {
-    for (const word of VOCAB) {
+    for (const word of vocab) {
       if (Math.abs(word.length - token.length) > 1 || word.length < 5) continue;
       if (levenshtein(token, word) <= 1) forms.add(word);
     }
@@ -117,11 +115,12 @@ function fieldScore(project: Project, form: string): number {
   return 0;
 }
 
-function rank(request: SearchRequest): SearchHit[] {
+function rank(request: SearchRequest, catalog: Project[]): SearchHit[] {
   const tokens = tokenize(request.query);
+  const vocab = buildVocab(catalog);
   const pool = request.category
-    ? projects.filter((project) => project.category === request.category)
-    : projects;
+    ? catalog.filter((project) => project.category === request.category)
+    : catalog;
 
   const hits = pool
     .map((project) => {
@@ -130,7 +129,7 @@ function rank(request: SearchRequest): SearchHit[] {
       for (const token of tokens) {
         let best = 0;
         let label = token;
-        for (const form of expand(token)) {
+        for (const form of expand(token, vocab)) {
           const next = fieldScore(project, form);
           if (next > best) {
             best = next;
@@ -154,7 +153,7 @@ function rank(request: SearchRequest): SearchHit[] {
  * Stand-in for POST /api/search.
  * Resolves after a short delay with the top-k catalog matches.
  */
-export function postProjectSearch(request: SearchRequest): Promise<SearchResponse> {
+export function postProjectSearch(request: SearchRequest, catalog: Project[]): Promise<SearchResponse> {
   const k = request.k ?? SEARCH_TOP_K;
   return new Promise((resolve) => {
     window.setTimeout(() => {
@@ -162,7 +161,7 @@ export function postProjectSearch(request: SearchRequest): Promise<SearchRespons
         endpoint: SEARCH_ENDPOINT,
         query: request.query.trim(),
         k,
-        hits: rank({ ...request, k }),
+        hits: rank({ ...request, k }, catalog),
       });
     }, 320);
   });

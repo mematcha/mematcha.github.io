@@ -1,9 +1,4 @@
-"""Abstract connector interfaces.
-
-The rest of the app depends only on these interfaces, so the same route and
-service code runs against the in-memory mock (local dev / tests) or the real
-GCP-backed implementations (Firestore + Cloud Storage) in production.
-"""
+"""Connector interfaces for the in-memory store used by tests."""
 
 from abc import ABC, abstractmethod
 from typing import Any, Optional
