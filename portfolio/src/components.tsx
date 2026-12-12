@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, Check, ChevronDown, Copy, Mail, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, Mail, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { postProjectSearch, SEARCH_TOP_K, type SearchHit } from "./api/search";
 import { AsciiDonut } from "./AsciiDonut";
 import {
@@ -218,13 +218,10 @@ export function Hero() {
     <section id="top" className="screen relative flex flex-col overflow-hidden">
       <div className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-center px-5 py-6">
       <AsciiDonut />
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-        <p className="inline-flex max-w-full items-start gap-2 border border-line bg-card px-2.5 py-1 font-mono text-[11px] leading-relaxed text-muted">
-          <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-          {profile.availability}
-        </p>
-        <p className="font-mono text-[11px] text-muted">{profile.location}</p>
-      </div>
+      <p className="inline-flex max-w-full items-start gap-2 self-start border border-line bg-card px-2.5 py-1 font-mono text-[11px] leading-relaxed text-muted">
+        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+        {profile.availability}
+      </p>
       <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-6xl">
         {profile.name}
       </h1>
@@ -384,9 +381,10 @@ export function Projects() {
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 border border-accent px-4 py-2 font-mono text-[12px] text-accent hover:bg-accent hover:text-bg disabled:opacity-60"
+          aria-label={pending ? "Matching" : "Search projects"}
+          className="inline-flex shrink-0 items-center justify-center border border-accent px-2.5 text-accent hover:bg-accent hover:text-bg disabled:opacity-60"
         >
-          {pending ? "Matching…" : "AI"}
+          <Search size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </form>
       <p className="mb-4 font-mono text-[11px] text-muted" aria-live="polite">

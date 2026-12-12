@@ -2,7 +2,7 @@ export const profile = {
   name: "Sathwik Matcha",
   role: "Full-Stack Engineer | Machine Learning & AI",
   location: "Remote",
-  availability: "Open to software, data, machine learning, and AI roles",
+  availability: "Open to software and ML engineering roles",
   value:
     "I'm a full-stack software engineer specializing in machine learning and AI. I ship production software across APIs, real-time product features, and applied ML systems, including large language models, retrieval-augmented generation, and document understanding. That depth comes from two years building a high-traffic trading platform and from production ML work on document and retrieval systems.",
   focus: "Java, Python, and React services at Saayam For All.",
