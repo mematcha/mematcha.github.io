@@ -292,20 +292,28 @@ export const projects: Project[] = [
 
 export const skillGroups = [
   {
-    title: "ML & AI Frameworks",
-    items: ["PyTorch", "Hugging Face", "vLLM", "QLoRA", "ONNX Runtime", "sentence-transformers"],
+    title: "Languages",
+    items: ["Python", "Java"],
   },
   {
-    title: "Data & MLOps",
-    items: ["Kafka", "Flink", "Qdrant", "dbt", "Docker", "GitHub Actions", "Prometheus"],
+    title: "ML & AI",
+    items: ["PyTorch", "Gemini", "OpenAI API", "LangChain", "MCP", "sentence-transformers"],
   },
   {
-    title: "Backend & Systems",
-    items: ["FastAPI", "Go", "Redis", "Postgres", "gRPC", "Kubernetes"],
+    title: "Data",
+    items: ["BigQuery", "Spark", "Feast", "Fivetran", "Redis"],
+  },
+  {
+    title: "Backend & Cloud",
+    items: ["FastAPI", "Spring Boot", "Docker", "Kubernetes", "AWS EKS", "Cloud Run"],
   },
   {
     title: "Frontend",
-    items: ["React", "TypeScript", "Vite", "Tailwind CSS"],
+    items: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
+  },
+  {
+    title: "Credentials",
+    items: ["AWS Certified Cloud Practitioner", "AWS Certified AI Practitioner"],
   },
 ];
 
@@ -316,7 +324,7 @@ export const roles = [
     org: "Saayam For All",
     place: "Remote",
     points: [
-      "Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request, GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.",
+      "Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request, GenAI, and analytics workflows, and implement application APIs in Java and Python.",
       "Write unit and automated tests, debug service behavior, and document features for React web and React Native mobile workflows.",
       "Work with Kafka and AWS EKS, plus API Gateway, Cognito, Lambda, MSK, CloudWatch, and RDS/PostgreSQL across the application stack.",
     ],

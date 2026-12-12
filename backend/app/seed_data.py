@@ -57,7 +57,7 @@ EXPERIENCE = [
         "date_range": "Sep 2026 – Present",
         "bullets": [
             "Develop Java/Spring Boot 3 and Python microservices for volunteer, organization, request, "
-            "GenAI, and analytics workflows, and implement application APIs in Java, Python, and Go.",
+            "GenAI, and analytics workflows, and implement application APIs in Java and Python.",
             "Write unit and automated tests, debug service behavior, and document features for React web "
             "and React Native mobile workflows.",
             "Work with Kafka and AWS EKS, plus API Gateway, Cognito, Lambda, MSK, CloudWatch, and "
