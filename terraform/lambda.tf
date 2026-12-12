@@ -87,3 +87,19 @@ resource "aws_lambda_permission" "prod_url" {
   principal              = "*"
   function_url_auth_type = "NONE"
 }
+
+resource "aws_lambda_permission" "test_invoke" {
+  statement_id             = "FunctionURLAllowInvokeAction"
+  action                   = "lambda:InvokeFunction"
+  function_name            = aws_lambda_function.test.function_name
+  principal                = "*"
+  invoked_via_function_url = true
+}
+
+resource "aws_lambda_permission" "prod_invoke" {
+  statement_id             = "FunctionURLAllowInvokeAction"
+  action                   = "lambda:InvokeFunction"
+  function_name            = aws_lambda_function.prod.function_name
+  principal                = "*"
+  invoked_via_function_url = true
+}
