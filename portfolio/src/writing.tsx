@@ -1,39 +1,39 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { notes, noteTopics, type Note, type NoteTopic } from "./data";
+import { notes } from "./data";
+import { useContent } from "./content-state";
 
-function matches(note: Note, topic: NoteTopic | "All", query: string): boolean {
-  if (topic !== "All" && note.topic !== topic) return false;
+function matches(post: { title: string; subtitle: string; tags: string[] }, tag: string, query: string): boolean {
+  if (tag !== "All" && !post.tags.includes(tag)) return false;
   const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
-  const haystack = [note.title, note.topic, note.detail, note.body.join(" ")].join(" ").toLowerCase();
-  const words = haystack.match(/[a-z0-9+#.]+/g) ?? [];
-  return tokens.every((token) =>
-    words.some((word) => word === token || (token.length >= 4 && word.startsWith(token))),
-  );
+  const haystack = [post.title, post.subtitle, post.tags.join(" ")].join(" ").toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
 }
 
 export function WritingIndex() {
-  const [topic, setTopic] = useState<NoteTopic | "All">("All");
+  const { posts } = useContent();
+  const tags = [...new Set(posts.flatMap((post) => post.tags))];
+  const [tag, setTag] = useState("All");
   const [query, setQuery] = useState("");
-  const visible = useMemo(() => notes.filter((note) => matches(note, topic, query)), [topic, query]);
+  const visible = useMemo(() => posts.filter((post) => matches(post, tag, query)), [posts, tag, query]);
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14">
       <p className="font-mono text-[11px] tracking-[0.16em] text-accent uppercase">Writing / Research</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">Notes from the work</h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-        {notes.length} notes. Filter by topic or search the text.
+        {posts.length} notes. Filter by tag or search the titles.
       </p>
-      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Note topics">
-        {(["All", ...noteTopics] as const).map((item) => {
-          const selected = topic === item;
+      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Note tags">
+        {["All", ...tags].map((item) => {
+          const selected = tag === item;
           return (
             <button
               key={item}
               type="button"
               aria-pressed={selected}
-              onClick={() => setTopic(item)}
+              onClick={() => setTag(item)}
               className={`border px-2.5 py-1 font-mono text-[11px] ${
                 selected ? "border-accent bg-accent text-bg" : "border-line text-ink hover:border-accent"
               }`}
@@ -61,21 +61,39 @@ export function WritingIndex() {
           : `${visible.length} note${visible.length === 1 ? "" : "s"}`}
       </p>
       <ul className="mt-2 border-t border-line">
-        {visible.map((note) => (
-          <li key={note.slug} className="border-b border-line">
-            <Link
-              to={`/writing/${note.slug}`}
-              className="grid gap-2 py-4 hover:text-accent md:grid-cols-[5rem_1fr_auto] md:items-baseline md:gap-6"
-            >
-              <span className="font-mono text-[12px] text-muted">{note.year}</span>
+        {visible.map((post) => {
+          const external = post.url.startsWith("https://");
+          const body = (
+            <>
               <span>
-                <span className="block text-base font-medium text-ink">{note.title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-muted">{note.detail}</span>
+                <span className="block text-base font-medium text-ink">{post.title}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted">{post.subtitle}</span>
               </span>
-              <span className="font-mono text-[12px] text-muted">{note.topic}</span>
-            </Link>
-          </li>
-        ))}
+              <span className="font-mono text-[12px] text-muted">{post.tags.join(" · ")}</span>
+            </>
+          );
+          return (
+            <li key={post.id} className="border-b border-line">
+              {external ? (
+                <a
+                  href={post.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="grid gap-2 py-4 hover:text-accent md:grid-cols-[1fr_auto] md:items-baseline md:gap-6"
+                >
+                  {body}
+                </a>
+              ) : (
+                <Link
+                  to={post.url}
+                  className="grid gap-2 py-4 hover:text-accent md:grid-cols-[1fr_auto] md:items-baseline md:gap-6"
+                >
+                  {body}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </main>
   );

@@ -1,132 +1,113 @@
-data "google_project" "this" {
-  project_id = var.project_id
+data "tls_certificate" "github" {
+  url = "https://token.actions.githubusercontent.com"
 }
 
-# Default Compute Engine SA — Cloud Build runs as this SA in this project
-# (the legacy PROJECT_NUMBER@cloudbuild.gserviceaccount.com does not exist here).
-locals {
-  compute_sa_email = "${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+resource "aws_iam_openid_connect_provider" "github" {
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = [data.tls_certificate.github.certificates[0].sha1_fingerprint]
 }
 
-# ---- Runtime service account (used by the Cloud Run service) ----------------
-
-resource "google_service_account" "runtime" {
-  account_id   = "portfolio-api-runtime"
-  display_name = "Portfolio API runtime"
-}
-
-# Firestore access for the running API.
-resource "google_project_iam_member" "runtime_firestore" {
-  project = var.project_id
-  role    = "roles/datastore.user"
-  member  = "serviceAccount:${google_service_account.runtime.email}"
-}
-
-# Verify Firebase ID tokens (Firebase Admin uses ADC of the runtime SA).
-resource "google_project_iam_member" "runtime_firebase_auth" {
-  project = var.project_id
-  role    = "roles/firebaseauth.admin"
-  member  = "serviceAccount:${google_service_account.runtime.email}"
-}
-
-# ---- Deploy service account (assumed by GitHub Actions via WIF) -------------
-
-resource "google_service_account" "deployer" {
-  account_id   = "github-deployer"
-  display_name = "GitHub Actions deployer"
-}
-
-resource "google_project_iam_member" "deployer_run_admin" {
-  project = var.project_id
-  role    = "roles/run.admin"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-resource "google_project_iam_member" "deployer_ar_writer" {
-  project = var.project_id
-  role    = "roles/artifactregistry.writer"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# Allow the deployer to set the runtime SA on the Cloud Run service.
-resource "google_service_account_iam_member" "deployer_actas_runtime" {
-  service_account_id = google_service_account.runtime.name
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# --- Cloud Build permissions for `gcloud builds submit` from CI ---------------
-
-resource "google_project_iam_member" "deployer_cloudbuild_editor" {
-  project = var.project_id
-  role    = "roles/cloudbuild.builds.editor"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# Upload source tarball to gs://PROJECT_ID_cloudbuild (and related buckets).
-resource "google_project_iam_member" "deployer_storage_admin" {
-  project = var.project_id
-  role    = "roles/storage.admin"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-resource "google_project_iam_member" "deployer_serviceusage" {
-  project = var.project_id
-  role    = "roles/serviceusage.serviceUsageConsumer"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# Optional: log access if a tool streams the default logs bucket.
-resource "google_project_iam_member" "deployer_logging_viewer" {
-  project = var.project_id
-  role    = "roles/logging.viewer"
-  member  = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# github-deployer must be allowed to act as the SA that executes the build.
-resource "google_service_account_iam_member" "deployer_actas_compute" {
-  service_account_id = "projects/${var.project_id}/serviceAccounts/${local.compute_sa_email}"
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.deployer.email}"
-}
-
-# Build runner must push the image to Artifact Registry.
-resource "google_project_iam_member" "compute_ar_writer" {
-  project = var.project_id
-  role    = "roles/artifactregistry.writer"
-  member  = "serviceAccount:${local.compute_sa_email}"
-}
-
-# ---- Workload Identity Federation: GitHub Actions -> deploy SA --------------
-
-resource "google_iam_workload_identity_pool" "github" {
-  workload_identity_pool_id = "github-pool"
-  display_name              = "GitHub Actions pool"
-
-  depends_on = [google_project_service.enabled]
-}
-
-resource "google_iam_workload_identity_pool_provider" "github" {
-  workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
-  workload_identity_pool_provider_id = "github-provider"
-  display_name                       = "GitHub OIDC"
-
-  attribute_mapping = {
-    "google.subject"       = "assertion.sub"
-    "attribute.repository" = "assertion.repository"
-  }
-
-  # Restrict token exchange to this repository only.
-  attribute_condition = "assertion.repository == '${var.github_repository}'"
-
-  oidc {
-    issuer_uri = "https://token.actions.githubusercontent.com"
+data "aws_iam_policy_document" "github_assume" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition {
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repository}:ref:refs/heads/main", "repo:${var.github_repository}:ref:refs/heads/test"]
+    }
   }
 }
 
-# Let workflows from the repo impersonate the deploy SA.
-resource "google_service_account_iam_member" "github_wif" {
-  service_account_id = google_service_account.deployer.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.github.workload_identity_pool_id}/attribute.repository/${var.github_repository}"
+resource "aws_iam_role" "github_deploy" {
+  name               = "portfolio-github-deploy"
+  assume_role_policy = data.aws_iam_policy_document.github_assume.json
+}
+
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "github_deploy" {
+  statement {
+    actions = [
+      "lambda:GetFunction",
+      "lambda:GetFunctionConfiguration",
+      "lambda:GetPolicy",
+      "lambda:GetFunctionUrlConfig",
+      "lambda:CreateFunctionUrlConfig",
+      "lambda:UpdateFunctionUrlConfig",
+      "lambda:DeleteFunctionUrlConfig",
+      "lambda:UpdateFunctionCode",
+      "lambda:UpdateFunctionConfiguration",
+      "lambda:CreateFunction",
+      "lambda:DeleteFunction",
+      "lambda:AddPermission",
+      "lambda:RemovePermission",
+      "lambda:PublishVersion",
+      "lambda:ListVersionsByFunction",
+      "lambda:TagResource",
+    ]
+    resources = [
+      "arn:aws:lambda:${var.region}:${data.aws_caller_identity.current.account_id}:function:portfolio-api-test",
+      "arn:aws:lambda:${var.region}:${data.aws_caller_identity.current.account_id}:function:portfolio-api-prod",
+    ]
+  }
+  statement {
+    actions = [
+      "iam:GetRole",
+      "iam:PassRole",
+      "iam:ListAttachedRolePolicies",
+      "iam:GetRolePolicy",
+      "iam:PutRolePolicy",
+      "iam:DeleteRolePolicy",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy",
+    ]
+    resources = [aws_iam_role.lambda.arn, aws_iam_role.github_deploy.arn]
+  }
+  statement {
+    actions   = ["iam:GetOpenIDConnectProvider"]
+    resources = [aws_iam_openid_connect_provider.github.arn]
+  }
+  statement {
+    actions = ["s3:ListBucket", "s3:GetBucketLocation", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = [
+      "arn:aws:s3:::${var.tf_state_bucket}",
+      "arn:aws:s3:::${var.tf_state_bucket}/*",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "github_deploy" {
+  name   = "portfolio-github-deploy"
+  role   = aws_iam_role.github_deploy.id
+  policy = data.aws_iam_policy_document.github_deploy.json
+}
+
+data "aws_iam_policy_document" "lambda_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "lambda" {
+  name               = "portfolio-api"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "lambda_logs" {
+  role       = aws_iam_role.lambda.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
