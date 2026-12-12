@@ -53,23 +53,11 @@ resource "aws_lambda_function" "prod" {
 resource "aws_lambda_function_url" "test" {
   function_name      = aws_lambda_function.test.function_name
   authorization_type = "NONE"
-
-  cors {
-    allow_origins = var.cors_origins
-    allow_methods = ["GET"]
-    allow_headers = ["content-type"]
-  }
 }
 
 resource "aws_lambda_function_url" "prod" {
   function_name      = aws_lambda_function.prod.function_name
   authorization_type = "NONE"
-
-  cors {
-    allow_origins = var.cors_origins
-    allow_methods = ["GET"]
-    allow_headers = ["content-type"]
-  }
 }
 
 resource "aws_lambda_permission" "test_url" {
