@@ -66,6 +66,7 @@ data "aws_iam_policy_document" "github_deploy" {
       "iam:PassRole",
       "iam:ListAttachedRolePolicies",
       "iam:GetRolePolicy",
+      "iam:ListRolePolicies",
       "iam:PutRolePolicy",
       "iam:DeleteRolePolicy",
       "iam:AttachRolePolicy",
