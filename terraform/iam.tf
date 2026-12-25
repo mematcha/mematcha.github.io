@@ -23,7 +23,13 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/main", "repo:${var.github_repository}:ref:refs/heads/test"]
+      values = [
+        "repo:${var.github_repository}:ref:refs/heads/main",
+        "repo:${var.github_repository}:ref:refs/heads/test",
+        # deploy-pages sets environment: github-pages, so its token subject is the
+        # environment name rather than refs/heads/main.
+        "repo:${var.github_repository}:environment:github-pages",
+      ]
     }
   }
 }
@@ -67,6 +73,7 @@ data "aws_iam_policy_document" "github_deploy" {
   statement {
     actions = [
       "iam:GetRole",
+      "iam:UpdateAssumeRolePolicy",
       "iam:PassRole",
       "iam:ListAttachedRolePolicies",
       "iam:GetRolePolicy",
