@@ -36,6 +36,14 @@ def fetch_table(table: str, select: str, filters: str) -> list:
     return body
 
 
+def check_database() -> dict:
+    """Run a minimal authenticated read against Supabase for health checks."""
+    if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_ANON_KEY"):
+        return {"status": "ok", "database": "mock"}
+    fetch_table(_table("projects"), "id", "limit=1")
+    return {"status": "ok", "database": "ok"}
+
+
 def _table(name: str) -> str:
     if os.environ.get("SUPABASE_DATASET", "prod") == "test":
         return f"test_{name}"
