@@ -91,3 +91,23 @@ resource "aws_lambda_permission" "prod_invoke" {
   principal                = "*"
   invoked_via_function_url = true
 }
+
+resource "aws_cloudwatch_event_rule" "prod_database_health" {
+  name                = "portfolio-api-prod-database-health"
+  description         = "Run the production database health check every three days at midnight."
+  schedule_expression = "cron(0 0 */3 * ? *)"
+  schedule_expression_timezone = "America/New_York"
+}
+
+resource "aws_cloudwatch_event_target" "prod_database_health" {
+  rule = aws_cloudwatch_event_rule.prod_database_health.name
+  arn  = aws_lambda_function.prod.arn
+}
+
+resource "aws_lambda_permission" "prod_database_health" {
+  statement_id  = "AllowEventBridgeDatabaseHealth"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.prod.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.prod_database_health.arn
+}
