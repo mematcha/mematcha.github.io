@@ -93,10 +93,11 @@ resource "aws_lambda_permission" "prod_invoke" {
 }
 
 resource "aws_cloudwatch_event_rule" "prod_database_health" {
-  name                = "portfolio-api-prod-database-health"
-  description         = "Run the production database health check every three days at midnight."
-  schedule_expression = "cron(0 0 */3 * ? *)"
-  schedule_expression_timezone = "America/New_York"
+  name        = "portfolio-api-prod-database-health"
+  description = "Run the production database health check every three days at midnight."
+  # CloudWatch Events evaluates cron in UTC. 05:00 UTC is midnight Eastern
+  # Standard Time and is compatible with the pinned provider.
+  schedule_expression = "cron(0 5 */3 * ? *)"
 }
 
 resource "aws_cloudwatch_event_target" "prod_database_health" {

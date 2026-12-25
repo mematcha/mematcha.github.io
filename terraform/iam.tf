@@ -90,6 +90,22 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = [aws_iam_openid_connect_provider.github.arn]
   }
   statement {
+    actions = [
+      "events:DescribeRule",
+      "events:DeleteRule",
+      "events:ListTargetsByRule",
+      "events:ListTagsForResource",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "events:TagResource",
+      "events:UntagResource",
+    ]
+    resources = [
+      "arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/portfolio-api-prod-database-health",
+    ]
+  }
+  statement {
     actions = ["s3:ListBucket", "s3:GetBucketLocation", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = [
       "arn:aws:s3:::${var.tf_state_bucket}",
