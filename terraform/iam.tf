@@ -94,9 +94,12 @@ data "aws_iam_policy_document" "github_deploy" {
       "events:DescribeRule",
       "events:DeleteRule",
       "events:ListTargetsByRule",
+      "events:ListTagsForResource",
       "events:PutRule",
       "events:PutTargets",
       "events:RemoveTargets",
+      "events:TagResource",
+      "events:UntagResource",
     ]
     resources = [
       "arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/portfolio-api-prod-database-health",
